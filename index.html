@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>赤と黒のメモ帳｜明朝体とホラーフォントで書くメモ</title>
-<meta name="description" content="文字色を赤と黒から選び、明朝体や無料のホラー系フォントで書けるメモアプリ。書いたメモはスマホに画像として保存できます。自動保存・複数メモ対応。">
+<meta name="description" content="文字色を赤と黒から選び、明朝体や無料のホラー系フォントで書けるメモアプリ。写真も付けられて、書いたメモはスマホに画像として保存できます。自動保存・複数メモ対応。">
 <meta name="keywords" content="メモ帳,メモアプリ,ホラーフォント,明朝体,赤い文字,画像保存">
 <link rel="canonical" href="https://blueskyasteroid-cmd.github.io/aka-to-kuro-memo/">
 <meta property="og:type" content="website">
@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Old+Mincho:wght@500;700&family=Yuji+Syuku&family=Yuji+Boku&family=Yuji+Mai&family=Kaisei+Decol&family=New+Tegomin&family=DotGothic16&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#171417; --red:#b3001b; --paper:#f7f1e3; --paper2:#efe5d0;
+    --ink:#171417; --red:#b3001b; --paper:#ffffff; --paper2:#ffffff;
     --bg:#171417; --panel:#221d24; --line:#453a47; --muted:#b9aebd;
     --memo-color:#171417; --memo-font:"Shippori Mincho",serif; --memo-size:20px;
   }
@@ -62,27 +62,34 @@
   input[type="range"]{flex:1; accent-color:var(--red); min-width:120px}
   .sizeval{font-size:14px; color:var(--muted); min-width:44px; text-align:right}
   .font-preview{
-    margin-top:10px; padding:10px 12px; border:1px dashed var(--line); border-radius:10px;
+    margin-top:10px; padding:10px 12px; border:0; border-radius:0;
     font-family:var(--memo-font); color:var(--memo-color); background:var(--paper);
     font-size:19px; letter-spacing:.06em; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
   }
   .paper{
-    background:
-      repeating-linear-gradient(to bottom, transparent 0, transparent 37px, rgba(23,20,23,.10) 37px, rgba(23,20,23,.10) 38px),
-      linear-gradient(180deg, var(--paper), var(--paper2));
-    border-radius:8px; padding:22px 20px 18px;
-    box-shadow:0 18px 40px rgba(0,0,0,.5), inset 0 0 60px rgba(120,90,40,.12);
-    position:relative;
+    background:var(--paper);
+    border:0; border-radius:0; padding:24px 22px 20px;
+    box-shadow:none;
   }
-  .paper::before{
-    content:""; position:absolute; left:0; top:0; bottom:0; width:6px;
-    background:linear-gradient(180deg, var(--red), #5c0010); border-radius:8px 0 0 8px; opacity:.85;
+  .memo-date{
+    font-family:"Shippori Mincho",serif; font-weight:700;
+    font-size:19px; letter-spacing:.06em; color:var(--memo-color);
+    margin-bottom:14px;
+  }
+  #photos{display:grid; gap:14px; margin-top:16px}
+  #photos:empty{display:none}
+  .photo-wrap{position:relative}
+  .photo-wrap img{width:100%; display:block}
+  .photo-remove{
+    position:absolute; top:8px; right:8px; width:38px; height:38px;
+    border:0; border-radius:50%; cursor:pointer;
+    background:rgba(23,20,23,.72); color:#fff; font-size:20px; line-height:1;
   }
   #title{
     width:100%; border:0; background:transparent; outline:none; resize:none;
     font-family:var(--memo-font); color:var(--memo-color);
     font-size:calc(var(--memo-size) + 8px); font-weight:700; letter-spacing:.06em;
-    line-height:1.5; padding:0 0 6px; border-bottom:1px solid rgba(23,20,23,.25);
+    line-height:1.5; padding:0 0 6px; border-bottom:0;
   }
   #body{
     width:100%; border:0; background:transparent; outline:none; resize:none;
@@ -93,6 +100,7 @@
   #title::placeholder,#body::placeholder{color:rgba(23,20,23,.35)}
   .meta{display:flex; justify-content:space-between; color:rgba(23,20,23,.55); font-size:12.5px; margin-top:8px; letter-spacing:.06em}
   .actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+  #photoBtn{grid-column:1 / -1}
   .btn{
     appearance:none; border:1px solid var(--line); border-radius:14px; cursor:pointer;
     padding:15px 10px; font-size:16.5px; font-family:inherit; letter-spacing:.08em;
@@ -107,10 +115,9 @@
   #memoList{display:grid; gap:10px}
   .memo-card{
     text-align:left; width:100%; cursor:pointer; font-family:inherit;
-    background:linear-gradient(180deg, var(--paper), var(--paper2)); color:#171417;
-    border:0; border-left:6px solid #171417; border-radius:8px; padding:13px 15px;
+    background:var(--paper); color:#171417;
+    border:0; border-radius:0; padding:13px 15px;
   }
-  .memo-card.red{border-left-color:var(--red)}
   .memo-card.active{outline:2px solid #e33; outline-offset:2px}
   .memo-card .t{font-size:17px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .memo-card .b{font-size:14px; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px}
@@ -132,8 +139,9 @@
   #previewImg{width:100%; border-radius:8px; display:block; box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .sheet-actions{display:grid; gap:10px; margin-top:16px}
   @media (min-width:700px){
-    .actions{grid-template-columns:1fr 1fr 1fr}
+    .actions{grid-template-columns:1fr 1fr 1fr 1fr}
     .btn.primary{grid-column:auto}
+    #photoBtn{grid-column:auto}
     #memoList{grid-template-columns:1fr 1fr}
   }
 </style>
@@ -168,13 +176,17 @@
   </section>
 
   <section class="paper" aria-label="メモ">
+    <div class="memo-date" id="memoDate"></div>
     <input id="title" type="text" placeholder="題名" autocomplete="off">
     <textarea id="body" placeholder="ここに書いてね。書いたものは自動で保存されるよ。"></textarea>
+    <div id="photos" aria-label="付けた写真"></div>
     <div class="meta"><span id="saveState">自動保存</span><span id="charCount">0文字</span></div>
   </section>
 
   <div class="actions">
     <button type="button" class="btn primary" id="saveImageBtn">画像として保存する</button>
+    <button type="button" class="btn" id="photoBtn">写真をつける</button>
+    <input type="file" id="photoInput" accept="image/*" multiple hidden>
     <button type="button" class="btn" id="newBtn">新しいメモ</button>
     <button type="button" class="btn danger" id="deleteBtn">このメモを消す</button>
   </div>
@@ -183,7 +195,7 @@
   <div id="memoList"></div>
 </main>
 <footer>
-  メモはこのスマホ・ブラウザの中だけに自動保存されます（サーバーには送られません）。<br>
+  メモと付けた写真はこのスマホ・ブラウザの中だけに自動保存されます（サーバーには送られません）。写真は保存しやすい大きさに自動で縮小されます。<br>
   フォントはすべて無料で使える Google Fonts のものを使っています：しっぽり明朝／禅オールド明朝（明朝体）、佑字・肅／佑字・卜／佑字・舞（ホラー毛筆）、解星デコール（怪しい装飾文字）、ニュー手書き（震える手書き風）、ドットゴシック（呪いのビデオ風）。
 </footer>
 
@@ -225,20 +237,28 @@ let memos=[], currentId=null, saveTimer=null;
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 function fontById(id){ return FONTS.find(f=>f.id===id) || FONTS[0]; }
 function current(){ return memos.find(m=>m.id===currentId) || null; }
+const WEEKDAYS=["日","月","火","水","木","金","土"];
+function formatDate(ts){
+  const d=new Date(ts);
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+WEEKDAYS[d.getDay()]+"） "+
+    String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
 
 function load(){
   try{
     const raw=localStorage.getItem(STORE_KEY);
     if(raw){ const d=JSON.parse(raw); memos=d.memos||[]; currentId=d.currentId||null; }
   }catch(e){}
+  for(const m of memos){ if(!Array.isArray(m.photos)) m.photos=[]; }
   if(!memos.length){
-    const m={id:uid(), title:"", body:"", color:"black", font:"shippori", size:20, updated:Date.now()};
+    const m={id:uid(), title:"", body:"", color:"black", font:"shippori", size:20, photos:[], updated:Date.now()};
     memos=[m]; currentId=m.id;
   }
   if(!current()) currentId=memos[0].id;
 }
 function persist(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify({memos,currentId})); }catch(e){}
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify({memos,currentId})); }
+  catch(e){ saveState.textContent="保存容量がいっぱいで保存できなかったよ"; return; }
   const t=new Date();
   saveState.textContent="保存済み "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0");
 }
@@ -262,12 +282,13 @@ function applyStyle(){
   sizeVal.textContent=m.size+"px";
   $("#fontPreview").style.fontFamily=f.family;
   charCount.textContent=(m.title+m.body).length+"文字";
+  $("#memoDate").textContent=formatDate(m.updated);
 }
 function openMemo(id){
   currentId=id;
   const m=current();
   titleEl.value=m.title; bodyEl.value=m.body;
-  applyStyle(); persist(); renderList();
+  applyStyle(); renderPhotos(); persist(); renderList();
 }
 function renderList(){
   memoCount.textContent=memos.length+"件";
@@ -276,10 +297,8 @@ function renderList(){
   for(const m of sorted){
     const btn=document.createElement("button");
     btn.type="button";
-    btn.className="memo-card"+(m.color==="red"?" red":"")+(m.id===currentId?" active":"");
-    const d=new Date(m.updated);
-    const date=d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+
-      String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    btn.className="memo-card"+(m.id===currentId?" active":"");
+    const date=formatDate(m.updated);
     const t=document.createElement("div"); t.className="t";
     t.textContent=m.title||"（題名なし）";
     t.style.fontFamily=fontById(m.font).family;
@@ -287,7 +306,7 @@ function renderList(){
     const b=document.createElement("div"); b.className="b";
     b.textContent=(m.body||"").replace(/\s+/g," ")||"（本文なし）";
     const dd=document.createElement("div"); dd.className="d";
-    dd.textContent=date+" ・ "+fontById(m.font).name;
+    dd.textContent=date+" ・ "+fontById(m.font).name+((m.photos&&m.photos.length)?" ・ 写真"+m.photos.length+"枚":"");
     btn.append(t,b,dd);
     btn.addEventListener("click",()=>{ openMemo(m.id); window.scrollTo({top:0,behavior:"smooth"}); });
     memoList.appendChild(btn);
@@ -306,7 +325,7 @@ sizeRange.addEventListener("input",()=>{ const m=current(); m.size=Number(sizeRa
 $("#newBtn").addEventListener("click",()=>{
   const prev=current();
   const m={id:uid(), title:"", body:"", color:prev?prev.color:"black",
-           font:prev?prev.font:"shippori", size:prev?prev.size:20, updated:Date.now()};
+           font:prev?prev.font:"shippori", size:prev?prev.size:20, photos:[], updated:Date.now()};
   memos.unshift(m); openMemo(m.id); titleEl.focus();
 });
 $("#deleteBtn").addEventListener("click",()=>{
@@ -314,9 +333,70 @@ $("#deleteBtn").addEventListener("click",()=>{
   if(!confirm("このメモを消してもいい？")) return;
   memos=memos.filter(x=>x.id!==m.id);
   if(!memos.length){
-    memos=[{id:uid(),title:"",body:"",color:"black",font:"shippori",size:20,updated:Date.now()}];
+    memos=[{id:uid(),title:"",body:"",color:"black",font:"shippori",size:20,photos:[],updated:Date.now()}];
   }
   openMemo(memos[0].id);
+});
+
+/* 写真をつける */
+function renderPhotos(){
+  const m=current(); const box=$("#photos"); box.innerHTML="";
+  if(!m || !m.photos) return;
+  m.photos.forEach((src,i)=>{
+    const wrap=document.createElement("div"); wrap.className="photo-wrap";
+    const img=document.createElement("img"); img.src=src; img.alt="付けた写真"+(i+1);
+    const rm=document.createElement("button");
+    rm.type="button"; rm.className="photo-remove"; rm.textContent="×";
+    rm.setAttribute("aria-label","この写真を外す");
+    rm.addEventListener("click",()=>{
+      m.photos.splice(i,1); m.updated=Date.now();
+      applyStyle(); renderPhotos(); persist(); renderList();
+    });
+    wrap.append(img,rm); box.appendChild(wrap);
+  });
+}
+function fileToDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const MAX=1200;
+        const scale=Math.min(1, MAX/Math.max(img.naturalWidth,img.naturalHeight));
+        const w=Math.max(1,Math.round(img.naturalWidth*scale));
+        const h=Math.max(1,Math.round(img.naturalHeight*scale));
+        const c=document.createElement("canvas"); c.width=w; c.height=h;
+        const ctx=c.getContext("2d");
+        ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg",0.82));
+      }catch(e){ URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error("load")); };
+    img.src=url;
+  });
+}
+$("#photoBtn").addEventListener("click",()=>$("#photoInput").click());
+$("#photoInput").addEventListener("change", async (e)=>{
+  const m=current(); const files=[...e.target.files];
+  e.target.value="";
+  if(!m || !files.length) return;
+  const room=6-(m.photos?m.photos.length:0);
+  if(room<=0){ alert("写真は1つのメモに6枚まで付けられるよ。"); return; }
+  const btn=$("#photoBtn"); btn.disabled=true; btn.textContent="写真を付けているよ…";
+  try{
+    for(const file of files.slice(0,room)){
+      m.photos.push(await fileToDataUrl(file));
+    }
+    if(files.length>room) alert("写真は1つのメモに6枚までなので、最初の"+room+"枚を付けたよ。");
+    m.updated=Date.now();
+    applyStyle(); renderPhotos(); persist(); renderList();
+  }catch(err){
+    alert("ごめんね、その写真は付けられなかったの。別の写真で試してみてね。");
+  }finally{
+    btn.disabled=false; btn.textContent="写真をつける";
+  }
 });
 
 /* 画像として保存（canvasで描くのでスマホでも確実） */
@@ -347,43 +427,47 @@ async function renderImage(){
   const titleLines=m.title?wrapLines(measure,m.title,maxW):[];
   measure.font=f.weight+" "+bodySize+"px "+f.family;
   const bodyLines=wrapLines(measure,m.body||"",maxW);
-  const titleBlock=titleLines.length? titleLines.length*Math.round(titleSize*1.5)+46 : 0;
-  let H=PAD+titleBlock+bodyLines.length*lineH+150;
+  const titleBlock=titleLines.length? titleLines.length*Math.round(titleSize*1.5)+30 : 0;
+  const dateBlock=92;
+  const photoImgs=[];
+  for(const src of (m.photos||[])){
+    const img=await new Promise((resolve)=>{
+      const i=new Image(); i.onload=()=>resolve(i); i.onerror=()=>resolve(null); i.src=src;
+    });
+    if(img){
+      const scale=Math.min(maxW/img.naturalWidth, 1100/img.naturalHeight);
+      photoImgs.push({img, w:Math.round(img.naturalWidth*scale), h:Math.round(img.naturalHeight*scale)});
+    }
+  }
+  const photosBlock=photoImgs.length
+    ? photoImgs.reduce((sum,p)=>sum+p.h,0)+28*(photoImgs.length-1)+36 : 0;
+  let H=PAD+dateBlock+titleBlock+bodyLines.length*lineH+photosBlock+PAD;
   H=Math.max(H,1350);
   const canvas=document.createElement("canvas");
   canvas.width=W; canvas.height=H;
   const ctx=canvas.getContext("2d");
-  const grad=ctx.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,"#f7f1e3"); grad.addColorStop(1,"#efe5d0");
-  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
-  /* 罫線 */
-  ctx.strokeStyle="rgba(23,20,23,.10)"; ctx.lineWidth=2;
-  const firstLineY=PAD+titleBlock+lineH-14;
-  for(let y=firstLineY; y<H-110; y+=lineH){
-    ctx.beginPath(); ctx.moveTo(PAD-24,y); ctx.lineTo(W-PAD+24,y); ctx.stroke();
-  }
-  /* 左の赤い帯 */
-  const band=ctx.createLinearGradient(0,0,0,H);
-  band.addColorStop(0,"#b3001b"); band.addColorStop(1,"#5c0010");
-  ctx.fillStyle=band; ctx.fillRect(0,0,16,H);
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,W,H);
   ctx.fillStyle=color; ctx.textBaseline="top";
   let y=PAD;
+  /* 日付（大きく、はっきり） */
+  ctx.font='700 46px "Shippori Mincho",serif';
+  ctx.fillText(formatDate(m.updated), PAD, y);
+  y+=dateBlock;
   if(titleLines.length){
     ctx.font="700 "+titleSize+"px "+f.family;
     for(const ln of titleLines){ ctx.fillText(ln,PAD,y); y+=Math.round(titleSize*1.5); }
-    ctx.strokeStyle="rgba(23,20,23,.35)"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(PAD,y+16); ctx.lineTo(W-PAD,y+16); ctx.stroke();
-    y+=46;
+    y+=30;
   }
   ctx.font=f.weight+" "+bodySize+"px "+f.family;
   for(const ln of bodyLines){ if(ln) ctx.fillText(ln,PAD,y); y+=lineH; }
-  /* 日付 */
-  const d=new Date(m.updated);
-  const dateStr=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
-  ctx.font='500 34px "Shippori Mincho",serif';
-  ctx.fillStyle="rgba(23,20,23,.55)";
-  const dw=ctx.measureText(dateStr).width;
-  ctx.fillText(dateStr, W-PAD-dw, H-92);
+  /* 付けた写真 */
+  if(photoImgs.length){
+    y+=36;
+    for(const p of photoImgs){
+      ctx.drawImage(p.img, PAD+Math.round((maxW-p.w)/2), y, p.w, p.h);
+      y+=p.h+28;
+    }
+  }
   return canvas;
 }
 let lastBlob=null, lastName="memo.png";

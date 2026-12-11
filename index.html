@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>赤と黒のメモ帳｜明朝体とホラーフォントで書くメモ</title>
+<meta name="description" content="文字色を赤と黒から選び、明朝体や無料のホラー系フォントで書けるメモアプリ。書いたメモはスマホに画像として保存できます。自動保存・複数メモ対応。">
+<meta name="keywords" content="メモ帳,メモアプリ,ホラーフォント,明朝体,赤い文字,画像保存">
+<link rel="canonical" href="https://blueskyasteroid-cmd.github.io/aka-to-kuro-memo/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="赤と黒のメモ帳">
+<meta property="og:description" content="明朝体とホラーフォントで書いて、画像としてスマホに保存できるメモ帳。">
+<meta property="og:url" content="https://blueskyasteroid-cmd.github.io/aka-to-kuro-memo/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#171417">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Old+Mincho:wght@500;700&family=Yuji+Syuku&family=Yuji+Boku&family=Yuji+Mai&family=Kaisei+Decol&family=New+Tegomin&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#171417; --red:#b3001b; --paper:#f7f1e3; --paper2:#efe5d0;
+    --bg:#171417; --panel:#221d24; --line:#453a47; --muted:#b9aebd;
+    --memo-color:#171417; --memo-font:"Shippori Mincho",serif; --memo-size:20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(120% 90% at 50% 0%, #2b212e 0%, var(--bg) 60%);
+    color:#f2ecec; font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;
+    min-height:100dvh;
+  }
+  header{
+    padding:calc(14px + env(safe-area-inset-top)) 18px 10px;
+    display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
+    max-width:860px; margin:0 auto;
+  }
+  h1{font-size:26px; margin:0; letter-spacing:.14em; font-weight:700}
+  h1 .aka{color:#e33}
+  .sub{color:var(--muted); font-size:13px; letter-spacing:.08em}
+  main{max-width:860px; margin:0 auto; padding:4px 14px calc(28px + env(safe-area-inset-bottom))}
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:14px; margin-bottom:14px;
+  }
+  .row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .row + .row{margin-top:12px}
+  .label{font-size:13px; color:var(--muted); letter-spacing:.12em; min-width:64px}
+  .seg{display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden}
+  .seg button{
+    appearance:none; border:0; background:transparent; color:#f2ecec;
+    padding:10px 20px; font-size:16px; font-family:inherit; cursor:pointer; letter-spacing:.1em;
+  }
+  .seg button[aria-pressed="true"]{background:#f2ecec; color:#171417; font-weight:700}
+  .seg button[data-color="red"][aria-pressed="true"]{background:var(--red); color:#fff}
+  select{
+    flex:1; min-width:180px; appearance:none;
+    background:#171417; color:#f2ecec; border:1px solid var(--line); border-radius:10px;
+    padding:11px 36px 11px 12px; font-size:16px; font-family:inherit;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b9aebd' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 14px center;
+  }
+  input[type="range"]{flex:1; accent-color:var(--red); min-width:120px}
+  .sizeval{font-size:14px; color:var(--muted); min-width:44px; text-align:right}
+  .font-preview{
+    margin-top:10px; padding:10px 12px; border:1px dashed var(--line); border-radius:10px;
+    font-family:var(--memo-font); color:var(--memo-color); background:var(--paper);
+    font-size:19px; letter-spacing:.06em; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  }
+  .paper{
+    background:
+      repeating-linear-gradient(to bottom, transparent 0, transparent 37px, rgba(23,20,23,.10) 37px, rgba(23,20,23,.10) 38px),
+      linear-gradient(180deg, var(--paper), var(--paper2));
+    border-radius:8px; padding:22px 20px 18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.5), inset 0 0 60px rgba(120,90,40,.12);
+    position:relative;
+  }
+  .paper::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:6px;
+    background:linear-gradient(180deg, var(--red), #5c0010); border-radius:8px 0 0 8px; opacity:.85;
+  }
+  #title{
+    width:100%; border:0; background:transparent; outline:none; resize:none;
+    font-family:var(--memo-font); color:var(--memo-color);
+    font-size:calc(var(--memo-size) + 8px); font-weight:700; letter-spacing:.06em;
+    line-height:1.5; padding:0 0 6px; border-bottom:1px solid rgba(23,20,23,.25);
+  }
+  #body{
+    width:100%; border:0; background:transparent; outline:none; resize:none;
+    font-family:var(--memo-font); color:var(--memo-color);
+    font-size:var(--memo-size); line-height:1.9; letter-spacing:.05em;
+    min-height:46dvh; padding:12px 0 0;
+  }
+  #title::placeholder,#body::placeholder{color:rgba(23,20,23,.35)}
+  .meta{display:flex; justify-content:space-between; color:rgba(23,20,23,.55); font-size:12.5px; margin-top:8px; letter-spacing:.06em}
+  .actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+  .btn{
+    appearance:none; border:1px solid var(--line); border-radius:14px; cursor:pointer;
+    padding:15px 10px; font-size:16.5px; font-family:inherit; letter-spacing:.08em;
+    background:var(--panel); color:#f2ecec;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--red); border-color:#7d0013; color:#fff; font-weight:700; grid-column:1 / -1; font-size:18px; padding:17px 10px}
+  .btn.danger{color:#ff8b96}
+  .btn:disabled{opacity:.5}
+  .list-head{display:flex; justify-content:space-between; align-items:center; margin:20px 2px 10px}
+  .list-head h2{font-size:16px; margin:0; letter-spacing:.14em; color:var(--muted); font-weight:500}
+  #memoList{display:grid; gap:10px}
+  .memo-card{
+    text-align:left; width:100%; cursor:pointer; font-family:inherit;
+    background:linear-gradient(180deg, var(--paper), var(--paper2)); color:#171417;
+    border:0; border-left:6px solid #171417; border-radius:8px; padding:13px 15px;
+  }
+  .memo-card.red{border-left-color:var(--red)}
+  .memo-card.active{outline:2px solid #e33; outline-offset:2px}
+  .memo-card .t{font-size:17px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .memo-card .b{font-size:14px; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px}
+  .memo-card .d{font-size:12px; opacity:.55; margin-top:6px}
+  .empty{color:var(--muted); font-size:14px; padding:6px 2px}
+  footer{max-width:860px; margin:0 auto; padding:0 18px 30px; color:var(--muted); font-size:12.5px; line-height:1.9}
+  /* 保存プレビュー */
+  #sheet{
+    position:fixed; inset:0; background:rgba(10,8,11,.88); z-index:50;
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  #sheet.open{display:flex}
+  .sheet-inner{
+    background:var(--panel); width:100%; max-width:560px; max-height:92dvh; overflow:auto;
+    border-radius:20px 20px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  }
+  .sheet-inner h2{margin:0 0 6px; font-size:19px; letter-spacing:.1em}
+  .sheet-inner p{margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.8}
+  #previewImg{width:100%; border-radius:8px; display:block; box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .sheet-actions{display:grid; gap:10px; margin-top:16px}
+  @media (min-width:700px){
+    .actions{grid-template-columns:1fr 1fr 1fr}
+    .btn.primary{grid-column:auto}
+    #memoList{grid-template-columns:1fr 1fr}
+  }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"赤と黒のメモ帳","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"文字色を赤と黒から選び、明朝体や無料のホラー系フォントで書いて画像として保存できるメモ帳。"}
+</script>
+</head>
+<body>
+<header>
+  <h1><span class="aka">赤</span>と黒のメモ帳</h1>
+  <span class="sub">明朝体とホラーフォントで書くメモ</span>
+</header>
+<main>
+  <section class="panel" aria-label="文字の設定">
+    <div class="row">
+      <span class="label">文字の色</span>
+      <div class="seg" role="group" aria-label="文字の色">
+        <button type="button" data-color="black" aria-pressed="true">黒</button>
+        <button type="button" data-color="red" aria-pressed="false">赤</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">フォント</span>
+      <select id="fontSelect" aria-label="フォントの種類"></select>
+    </div>
+    <div class="font-preview" id="fontPreview">あの夜、鈴の音がひとつ聞こえた。</div>
+    <div class="row">
+      <span class="label">文字サイズ</span>
+      <input type="range" id="sizeRange" min="15" max="34" step="1" value="20" aria-label="文字サイズ">
+      <span class="sizeval" id="sizeVal">20px</span>
+    </div>
+  </section>
+
+  <section class="paper" aria-label="メモ">
+    <input id="title" type="text" placeholder="題名" autocomplete="off">
+    <textarea id="body" placeholder="ここに書いてね。書いたものは自動で保存されるよ。"></textarea>
+    <div class="meta"><span id="saveState">自動保存</span><span id="charCount">0文字</span></div>
+  </section>
+
+  <div class="actions">
+    <button type="button" class="btn primary" id="saveImageBtn">画像として保存する</button>
+    <button type="button" class="btn" id="newBtn">新しいメモ</button>
+    <button type="button" class="btn danger" id="deleteBtn">このメモを消す</button>
+  </div>
+
+  <div class="list-head"><h2>保存したメモ</h2><span class="sub" id="memoCount"></span></div>
+  <div id="memoList"></div>
+</main>
+<footer>
+  メモはこのスマホ・ブラウザの中だけに自動保存されます（サーバーには送られません）。<br>
+  フォントはすべて無料で使える Google Fonts のものを使っています：しっぽり明朝／禅オールド明朝（明朝体）、佑字・肅／佑字・卜／佑字・舞（ホラー毛筆）、解星デコール（怪しい装飾文字）、ニュー手書き（震える手書き風）、ドットゴシック（呪いのビデオ風）。
+</footer>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-label="画像の保存">
+  <div class="sheet-inner">
+    <h2>メモの画像ができたよ</h2>
+    <p>下のボタンから写真アプリへ保存したり、そのまま送ったりできるよ。うまくいかないときは、画像を長押しして「写真に保存」を選んでね。</p>
+    <img id="previewImg" alt="メモの画像プレビュー">
+    <div class="sheet-actions">
+      <button type="button" class="btn primary" id="shareBtn" style="grid-column:auto">保存・共有する</button>
+      <button type="button" class="btn" id="downloadBtn">PNGをダウンロード</button>
+      <button type="button" class="btn" id="closeSheetBtn">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const FONTS = [
+  {id:"shippori", name:"明朝体（しっぽり明朝）", family:'"Shippori Mincho",serif', weight:500},
+  {id:"zenold",   name:"旧明朝（禅オールド明朝）", family:'"Zen Old Mincho",serif', weight:500},
+  {id:"yuji-syuku", name:"ホラー毛筆・肅（佑字 肅）", family:'"Yuji Syuku",serif', weight:400},
+  {id:"yuji-boku",  name:"ホラー毛筆・卜（佑字 卜）", family:'"Yuji Boku",serif', weight:400},
+  {id:"yuji-mai",   name:"ホラー毛筆・舞（佑字 舞）", family:'"Yuji Mai",serif', weight:400},
+  {id:"kaisei",   name:"怪しい装飾文字（解星デコール）", family:'"Kaisei Decol",serif', weight:400},
+  {id:"tegomin",  name:"震える手書き風（ニュー手書き）", family:'"New Tegomin",serif', weight:400},
+  {id:"dot",      name:"呪いのビデオ風（ドットゴシック）", family:'"DotGothic16",sans-serif', weight:400},
+];
+const COLORS = {black:"#171417", red:"#b3001b"};
+const STORE_KEY = "aka-to-kuro-memo-v1";
+
+const $ = (s)=>document.querySelector(s);
+const titleEl=$("#title"), bodyEl=$("#body"), fontSelect=$("#fontSelect"),
+      sizeRange=$("#sizeRange"), sizeVal=$("#sizeVal"), saveState=$("#saveState"),
+      charCount=$("#charCount"), memoList=$("#memoList"), memoCount=$("#memoCount");
+
+let memos=[], currentId=null, saveTimer=null;
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function fontById(id){ return FONTS.find(f=>f.id===id) || FONTS[0]; }
+function current(){ return memos.find(m=>m.id===currentId) || null; }
+
+function load(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(raw){ const d=JSON.parse(raw); memos=d.memos||[]; currentId=d.currentId||null; }
+  }catch(e){}
+  if(!memos.length){
+    const m={id:uid(), title:"", body:"", color:"black", font:"shippori", size:20, updated:Date.now()};
+    memos=[m]; currentId=m.id;
+  }
+  if(!current()) currentId=memos[0].id;
+}
+function persist(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify({memos,currentId})); }catch(e){}
+  const t=new Date();
+  saveState.textContent="保存済み "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0");
+}
+function scheduleSave(){
+  saveState.textContent="保存中…";
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{ persist(); renderList(); },350);
+}
+
+function applyStyle(){
+  const m=current(); if(!m) return;
+  const f=fontById(m.font);
+  document.documentElement.style.setProperty("--memo-color", COLORS[m.color]||COLORS.black);
+  document.documentElement.style.setProperty("--memo-font", f.family);
+  document.documentElement.style.setProperty("--memo-size", m.size+"px");
+  document.querySelectorAll(".seg button").forEach(b=>{
+    b.setAttribute("aria-pressed", String(b.dataset.color===m.color));
+  });
+  fontSelect.value=m.font;
+  sizeRange.value=m.size;
+  sizeVal.textContent=m.size+"px";
+  $("#fontPreview").style.fontFamily=f.family;
+  charCount.textContent=(m.title+m.body).length+"文字";
+}
+function openMemo(id){
+  currentId=id;
+  const m=current();
+  titleEl.value=m.title; bodyEl.value=m.body;
+  applyStyle(); persist(); renderList();
+}
+function renderList(){
+  memoCount.textContent=memos.length+"件";
+  memoList.innerHTML="";
+  const sorted=[...memos].sort((a,b)=>b.updated-a.updated);
+  for(const m of sorted){
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="memo-card"+(m.color==="red"?" red":"")+(m.id===currentId?" active":"");
+    const d=new Date(m.updated);
+    const date=d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+
+      String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    const t=document.createElement("div"); t.className="t";
+    t.textContent=m.title||"（題名なし）";
+    t.style.fontFamily=fontById(m.font).family;
+    t.style.color=COLORS[m.color]||COLORS.black;
+    const b=document.createElement("div"); b.className="b";
+    b.textContent=(m.body||"").replace(/\s+/g," ")||"（本文なし）";
+    const dd=document.createElement("div"); dd.className="d";
+    dd.textContent=date+" ・ "+fontById(m.font).name;
+    btn.append(t,b,dd);
+    btn.addEventListener("click",()=>{ openMemo(m.id); window.scrollTo({top:0,behavior:"smooth"}); });
+    memoList.appendChild(btn);
+  }
+}
+
+/* 入力 */
+titleEl.addEventListener("input",()=>{ const m=current(); m.title=titleEl.value; m.updated=Date.now(); applyStyle(); scheduleSave(); });
+bodyEl.addEventListener("input",()=>{ const m=current(); m.body=bodyEl.value; m.updated=Date.now(); applyStyle(); scheduleSave(); });
+document.querySelectorAll(".seg button").forEach(b=>{
+  b.addEventListener("click",()=>{ const m=current(); m.color=b.dataset.color; m.updated=Date.now(); applyStyle(); scheduleSave(); });
+});
+fontSelect.addEventListener("change",()=>{ const m=current(); m.font=fontSelect.value; m.updated=Date.now(); applyStyle(); scheduleSave(); });
+sizeRange.addEventListener("input",()=>{ const m=current(); m.size=Number(sizeRange.value); applyStyle(); scheduleSave(); });
+
+$("#newBtn").addEventListener("click",()=>{
+  const prev=current();
+  const m={id:uid(), title:"", body:"", color:prev?prev.color:"black",
+           font:prev?prev.font:"shippori", size:prev?prev.size:20, updated:Date.now()};
+  memos.unshift(m); openMemo(m.id); titleEl.focus();
+});
+$("#deleteBtn").addEventListener("click",()=>{
+  const m=current(); if(!m) return;
+  if(!confirm("このメモを消してもいい？")) return;
+  memos=memos.filter(x=>x.id!==m.id);
+  if(!memos.length){
+    memos=[{id:uid(),title:"",body:"",color:"black",font:"shippori",size:20,updated:Date.now()}];
+  }
+  openMemo(memos[0].id);
+});
+
+/* 画像として保存（canvasで描くのでスマホでも確実） */
+function wrapLines(ctx, text, maxWidth){
+  const lines=[];
+  for(const para of String(text).split("\n")){
+    if(para===""){ lines.push(""); continue; }
+    let line="";
+    for(const ch of para){
+      if(ctx.measureText(line+ch).width>maxWidth && line){ lines.push(line); line=ch; }
+      else line+=ch;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+async function renderImage(){
+  const m=current();
+  const f=fontById(m.font);
+  const color=COLORS[m.color]||COLORS.black;
+  try{ await document.fonts.load(f.weight+" 40px "+f.family); await document.fonts.ready; }catch(e){}
+  const W=1080, PAD=92, maxW=W-PAD*2;
+  const bodySize=Math.round(m.size*2.6);
+  const titleSize=Math.round(bodySize*1.45);
+  const lineH=Math.round(bodySize*1.9);
+  const measure=document.createElement("canvas").getContext("2d");
+  measure.font=f.weight+" "+titleSize+"px "+f.family;
+  const titleLines=m.title?wrapLines(measure,m.title,maxW):[];
+  measure.font=f.weight+" "+bodySize+"px "+f.family;
+  const bodyLines=wrapLines(measure,m.body||"",maxW);
+  const titleBlock=titleLines.length? titleLines.length*Math.round(titleSize*1.5)+46 : 0;
+  let H=PAD+titleBlock+bodyLines.length*lineH+150;
+  H=Math.max(H,1350);
+  const canvas=document.createElement("canvas");
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext("2d");
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,"#f7f1e3"); grad.addColorStop(1,"#efe5d0");
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  /* 罫線 */
+  ctx.strokeStyle="rgba(23,20,23,.10)"; ctx.lineWidth=2;
+  const firstLineY=PAD+titleBlock+lineH-14;
+  for(let y=firstLineY; y<H-110; y+=lineH){
+    ctx.beginPath(); ctx.moveTo(PAD-24,y); ctx.lineTo(W-PAD+24,y); ctx.stroke();
+  }
+  /* 左の赤い帯 */
+  const band=ctx.createLinearGradient(0,0,0,H);
+  band.addColorStop(0,"#b3001b"); band.addColorStop(1,"#5c0010");
+  ctx.fillStyle=band; ctx.fillRect(0,0,16,H);
+  ctx.fillStyle=color; ctx.textBaseline="top";
+  let y=PAD;
+  if(titleLines.length){
+    ctx.font="700 "+titleSize+"px "+f.family;
+    for(const ln of titleLines){ ctx.fillText(ln,PAD,y); y+=Math.round(titleSize*1.5); }
+    ctx.strokeStyle="rgba(23,20,23,.35)"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(PAD,y+16); ctx.lineTo(W-PAD,y+16); ctx.stroke();
+    y+=46;
+  }
+  ctx.font=f.weight+" "+bodySize+"px "+f.family;
+  for(const ln of bodyLines){ if(ln) ctx.fillText(ln,PAD,y); y+=lineH; }
+  /* 日付 */
+  const d=new Date(m.updated);
+  const dateStr=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+  ctx.font='500 34px "Shippori Mincho",serif';
+  ctx.fillStyle="rgba(23,20,23,.55)";
+  const dw=ctx.measureText(dateStr).width;
+  ctx.fillText(dateStr, W-PAD-dw, H-92);
+  return canvas;
+}
+let lastBlob=null, lastName="memo.png";
+$("#saveImageBtn").addEventListener("click", async ()=>{
+  const btn=$("#saveImageBtn");
+  btn.disabled=true; btn.textContent="画像を作っているよ…";
+  try{
+    const canvas=await renderImage();
+    const m=current();
+    lastName=((m.title||"memo").replace(/[\\/:*?"<>|]/g,"").slice(0,30)||"memo")+".png";
+    lastBlob=await new Promise(r=>canvas.toBlob(r,"image/png"));
+    const url=URL.createObjectURL(lastBlob);
+    $("#previewImg").src=url;
+    $("#sheet").classList.add("open");
+  }catch(e){
+    alert("ごめんね、画像を作れなかったの。もう一度試してみてね。");
+  }finally{
+    btn.disabled=false; btn.textContent="画像として保存する";
+  }
+});
+$("#shareBtn").addEventListener("click", async ()=>{
+  if(!lastBlob) return;
+  const file=new File([lastBlob], lastName, {type:"image/png"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:"赤と黒のメモ帳"}); return; }
+    catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  downloadBlob();
+});
+function downloadBlob(){
+  if(!lastBlob) return;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(lastBlob); a.download=lastName;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+$("#downloadBtn").addEventListener("click", downloadBlob);
+$("#closeSheetBtn").addEventListener("click",()=>$("#sheet").classList.remove("open"));
+$("#sheet").addEventListener("click",(e)=>{ if(e.target.id==="sheet") $("#sheet").classList.remove("open"); });
+
+/* 初期化 */
+for(const f of FONTS){
+  const o=document.createElement("option");
+  o.value=f.id; o.textContent=f.name; o.style.fontFamily=f.family;
+  fontSelect.appendChild(o);
+}
+load();
+openMemo(currentId);
+</script>
+</body>
+</html>
